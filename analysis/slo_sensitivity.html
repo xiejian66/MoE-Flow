@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>出字延迟与达标率 · 8 × RTX 4060 Ti</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7f7;color:#182e38;font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1280px;margin:auto;padding:36px 24px}h1{font-size:clamp(24px,3vw,34px);margin:0}p{margin:6px 0 18px;color:#465f69}
+select,input,button{font:inherit;color:inherit;accent-color:#087967}select,button{padding:7px 10px;border:1px solid #b7c8c9;border-radius:5px;background:white;max-width:100%}
+button{cursor:pointer}button:hover{background:#def3ed}label{display:block}b,output{font-weight:650;color:#006854}
+form{background:white;padding:20px;border:1px solid #d7e1e2;border-radius:8px}form>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:20px;margin:16px 0 6px}
+input{display:block;width:100%;margin:9px 0}output{float:right}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;background:white;white-space:nowrap;text-align:right;font-size:14px}
+th,td{padding:11px;border-bottom:1px solid #dfe6e6}th{font-size:13px;background:#e6edee;font-weight:550}th:first-child,td:first-child{text-align:left}
+td small{display:block;color:#516772}td a{font-family:ui-monospace,monospace;font-size:12px}a{color:#006854;text-underline-offset:3px}h2{font-size:19px;margin:24px 0 8px}
+.bar{height:8px;width:120px;background:#e2e9e9;position:relative;margin:6px 0 0 auto}.bar i{display:block;background:#4a7387;height:100%}.bar b{position:absolute;top:-3px;bottom:-3px;width:2px;background:#162b35}
+td.met{color:#006854;font-weight:650}.met i{background:#087967}summary{cursor:pointer}#note{font-size:13px;margin-top:12px}.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+@media(max-width:640px){main{padding:20px 12px}form{padding:14px}form>div{gap:10px}.scroll{margin:0 -12px}td:first-child,th:first-child{position:sticky;left:0;background:#fcfdfd;z-index:1;max-width:168px;white-space:normal;overflow-wrap:anywhere}}
+</style>
+<main>
+<h1>出字间隔放宽多少，能让更多请求达标？</h1>
+<p>单机 8 × RTX 4060 Ti · Qwen3-30B-A3B · 本机 WSL 流式请求。选择同一批到达记录，调整读者能接受的等待时间。</p>
+<form id="settings">
+<section class="controls"><label for="trace">到达清单</label><select id="trace"></select><button type="reset">恢复项目门槛</button></section>
+<div>
+<label>短输入首字 <output id="shortValue"></output><input id="short" type="range" min="0.5" max="8" step="0.5" value="2"></label>
+<label>长输入首字 <output id="longValue"></output><input id="long" type="range" min="2" max="64" step="2" value="8"></label>
+<label>单请求出字间隔 P95 <output id="gapValue"></output><input id="gap" type="range" min="50" max="500" step="5" value="100"></label>
+<label>目标达标率 <output id="targetValue"></output><input id="target" type="range" min="80" max="100" step="1" value="95"></label>
+</div>
+</form>
+<h2 id="headline" aria-live="polite"></h2>
+<div class="scroll"><table>
+<thead><tr><th>布局与运行记录</th><th>完整返回</th><th>达标 / 计划</th><th>达标率与目标线</th><th>达标请求/s</th><th>所需间隔上限</th><th>可见间隔</th><th>引擎间隔</th><th>输出 token/s</th></tr></thead>
+<tbody id="rows"></tbody></table></div>
+<p id="note">所需间隔上限是满足当前首字要求和目标达标率所需的最小值。显示“首字或完成数不足”时，单独放宽间隔也无法达到目标。可见间隔和引擎间隔均先取每条请求内的 P95，再跨有观测的请求取 P95。</p>
+<details open><summary>怎样读这张表</summary>
+<p>短输入含 1–2,048 个 token，长输入超过 2,048 个。一次请求须完整返回、按时出现首个可见内容，且相邻内容块的 P95 间隔满足要求。自然结束且只有一个 token 的回答只看首字。超时、断连、未送达的请求都在计划分母内。点击运行 ID 查看逐请求原始评分。</p>
+<p>移动滑块仅重算这批请求的达标数。吞吐、实际延迟、质量和队列观测保持原始读数。持续并发另按服务端最近 100 ms 提交过解码 token 的未结束请求数积分，验收还要求至少十分钟、90% 时间覆盖和队列稳定。短时突发的达标请求/s 只反映该到达窗口。</p>
+<p>交接包给出的交互目标为短首字 2 秒、长首字 8 秒、间隔 100 ms、达标率 95%。其余门槛用于分析这台机器对不同等待要求的适应程度。<a href="../01_项目总计划.md">项目总计划</a> · <a href="slo-sensitivity.csv">多档复算表</a> · <a href="overall.csv">完整指标</a></p>
+</details>
+</main>
+<script>
+const runs = __RUN_DATA__;
+const get = id => document.getElementById(id);
+const groups = new Map();
+const trace = get('trace');
+const labels = {'A1-graph':'八卡 EP8','A2-graph':'七卡 EP7','A3-simple':'六卡 EP6','A3-graph':'六卡 EP6',
+    'A4-simple':'六卡 EP6 + 双卡 EP','A4-graph':'六卡 EP6 + 双卡 EP','A5-native':'六卡 EP6 + 双卡 PP · 静态',
+    'S1-backlog-cap':'六卡 EP6 + 双卡 PP · 按积压','S1-backlog':'六卡 EP6 + 双卡 PP · 按积压'};
+for (const row of runs) {
+    const key = [row.manifest,row.start_s,row.window_duration_s,row.planned].join('/');
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(row);
+}
+const preferred = key => key.startsWith('d76db4') ? 0 : key.startsWith('350506') ? 1 : 2;
+const keys = [...groups.keys()].sort((a,b) => preferred(a) - preferred(b) || groups.get(b).length - groups.get(a).length);
+for (const key of keys) {
+    const group = groups.get(key);
+    const row = group[0];
+    const rate = +(row.planned / row.window_duration_s).toFixed(2);
+    const stage = row.phase ? '正式' : row.workload === 'validation' ? '验证' : '开发';
+    const title = `${stage} · ${rate} 请求/s · ${row.planned} 条 / ${+row.window_duration_s} 秒 · ${group.length} 轮 · ${key.slice(0,8)}`;
+    trace.add(new Option(title,key));
+}
+function cell(tr, value) {
+    const td = tr.insertCell();
+    td.textContent = value;
+    return td;
+}
+function ms(value) { return value ? (+value/1000).toFixed(1)+' ms' : '—'; }
+function draw() {
+    const target = +get('target').value;
+    const gap = +get('gap').value;
+    const limits = [+get('short').value*1e6, +get('long').value*1e6];
+    for (const key of ['short','long','gap','target']) {
+        const unit = key === 'target' ? '%' : key === 'gap' ? ' ms' : ' 秒';
+        get(key+'Value').textContent = get(key).value + unit;
+    }
+    const group = groups.get(trace.value);
+    const needed = Math.ceil(target*group[0].planned/100);
+    get('headline').textContent = `${group[0].planned} 条计划请求中，至少 ${needed} 条达标才能达到 ${target}%`;
+    get('rows').replaceChildren();
+    for (const row of group) {
+        const valid = row.streams.filter(([bucket, ttft]) => ttft <= limits[bucket]).map(r => r[2]).sort((a,b) => a-b);
+        const passed = valid.filter(v => v <= gap*1000).length;
+        const ratio = 100*passed/row.planned;
+        const tr = get('rows').insertRow();
+        const name = row.run_id.split('-raw-')[0];
+        const label = cell(tr, labels[name] || name);
+        const link = document.createElement('a');
+        link.href = '../'+row.details;
+        link.textContent = row.run_id;
+        label.append(document.createElement('br'), link);
+        const flags = [];
+        if (row.send_valid !== 'True') flags.push('发压无效');
+        if (row.matched_engine !== 'True') flags.push('引擎记录未配齐');
+        if (row.phase && row.selected !== 'True') flags.push('未选入正式配对');
+        if (flags.length) {
+            const status = document.createElement('small');
+            status.textContent = flags.join(' · ');
+            label.append(status);
+        }
+        cell(tr, row.success);
+        cell(tr, `${passed} / ${row.planned}`);
+        const pct = cell(tr, ratio.toFixed(1)+'%');
+        const bar = document.createElement('div');
+        bar.className = 'bar';
+        bar.append(document.createElement('i'),document.createElement('b'));
+        bar.firstChild.style.width = ratio+'%';
+        bar.lastChild.style.left = target+'%';
+        pct.append(bar);
+        if (passed >= needed && !flags.length) pct.className = 'met';
+        cell(tr, (passed/row.window_duration_s).toFixed(3));
+        cell(tr, valid.length >= needed ? valid[needed-1]/1000+' ms' : '首字或完成数不足');
+        cell(tr, ms(row.p95_of_request_chunk_p95_us));
+        cell(tr, ms(row.p95_of_request_itl_p95_us));
+        cell(tr, row.output_tokens_s ? (+row.output_tokens_s).toFixed(1) : '—');
+    }
+}
+get('settings').addEventListener('input',draw);
+get('settings').addEventListener('reset',event => {
+    event.preventDefault();
+    for (const id of ['short','long','gap','target']) get(id).value = get(id).defaultValue;
+    draw();
+});
+draw();
+</script>
+</html>

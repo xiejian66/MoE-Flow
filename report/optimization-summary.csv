@@ -1,0 +1,25 @@
+﻿scope,change,profile,offered_rps,metric,available,rounds,median_pct,min_pct,max_pct,favored_child,favored_parent,pairs
+primary,A1 → B,steady-decode,2.5,output,1,1,17.174027777173762,17.174027777173762,17.174027777173762,1,0,formal-8f42bf7a-r1-A1-t1/formal-8f42bf7a-r1-B-t1
+primary,A2 → B,steady-decode,2.5,engine_gap,2,2,-18.167942277118055,-67.2914165817639,30.955532027527788,1,1,formal-8f42bf7a-r1-A2-t1/formal-8f42bf7a-r1-B-t1 formal-8f42bf7a-r2-A2-t2/formal-8f42bf7a-r2-B-t1
+primary,A2 → B,steady-decode,2.5,visible_gap,2,2,129.19484545165287,-26.513646665558245,284.903337568864,1,1,formal-8f42bf7a-r1-A2-t1/formal-8f42bf7a-r1-B-t1 formal-8f42bf7a-r2-A2-t2/formal-8f42bf7a-r2-B-t1
+primary,A2 → B,steady-decode,2.5,engine_tpot,2,2,12.5270248651285,2.0853009049275117,22.968748825329488,0,2,formal-8f42bf7a-r1-A2-t1/formal-8f42bf7a-r1-B-t1 formal-8f42bf7a-r2-A2-t2/formal-8f42bf7a-r2-B-t1
+primary,A2 → B,steady-decode,2.5,engine_first,2,2,-29.51708582266403,-37.001729584006625,-22.032442061321433,2,0,formal-8f42bf7a-r1-A2-t1/formal-8f42bf7a-r1-B-t1 formal-8f42bf7a-r2-A2-t2/formal-8f42bf7a-r2-B-t1
+primary,A2 → B,steady-decode,2.5,visible_first,2,2,65.9198823970505,53.812939992539775,78.02682480156122,0,2,formal-8f42bf7a-r1-A2-t1/formal-8f42bf7a-r1-B-t1 formal-8f42bf7a-r2-A2-t2/formal-8f42bf7a-r2-B-t1
+primary,A2 → B,steady-decode,2.5,visible_total,2,2,105.70008665316834,75.53242432355,135.86774898278668,0,2,formal-8f42bf7a-r1-A2-t1/formal-8f42bf7a-r1-B-t1 formal-8f42bf7a-r2-A2-t2/formal-8f42bf7a-r2-B-t1
+primary,A2 → B,steady-decode,2.5,output,2,2,9.919340314968562,0.02008971038383045,19.81859091955329,2,0,formal-8f42bf7a-r1-A2-t1/formal-8f42bf7a-r1-B-t1 formal-8f42bf7a-r2-A2-t2/formal-8f42bf7a-r2-B-t1
+primary,A2 → B,steady-decode,2.5,goodput,1,2,35.86337760910816,35.86337760910816,35.86337760910816,1,0,formal-8f42bf7a-r1-A2-t1/formal-8f42bf7a-r1-B-t1 formal-8f42bf7a-r2-A2-t2/formal-8f42bf7a-r2-B-t1
+primary,A1 → A2,steady-decode,2.5,output,1,1,-2.2071392444892868,-2.2071392444892868,-2.2071392444892868,0,1,formal-8f42bf7a-r1-A1-t1/formal-8f42bf7a-r1-A2-t1
+supplementary,A1 → B,mixed,,engine_gap,1,1,-86.63019092214374,-86.63019092214374,-86.63019092214374,1,0,heldout-8f42bf7a-A1-t1-mixed/heldout-8f42bf7a-B-t1-mixed
+supplementary,A1 → B,mixed,,visible_gap,1,1,-88.7944828370461,-88.7944828370461,-88.7944828370461,1,0,heldout-8f42bf7a-A1-t1-mixed/heldout-8f42bf7a-B-t1-mixed
+supplementary,A1 → B,mixed,,engine_tpot,1,1,-88.0890967329615,-88.0890967329615,-88.0890967329615,1,0,heldout-8f42bf7a-A1-t1-mixed/heldout-8f42bf7a-B-t1-mixed
+supplementary,A1 → B,mixed,,engine_first,1,1,-89.08211869872945,-89.08211869872945,-89.08211869872945,1,0,heldout-8f42bf7a-A1-t1-mixed/heldout-8f42bf7a-B-t1-mixed
+supplementary,A1 → B,mixed,,visible_first,1,1,-77.68590443717842,-77.68590443717842,-77.68590443717842,1,0,heldout-8f42bf7a-A1-t1-mixed/heldout-8f42bf7a-B-t1-mixed
+supplementary,A1 → B,mixed,,visible_total,1,1,-82.78329217576557,-82.78329217576557,-82.78329217576557,1,0,heldout-8f42bf7a-A1-t1-mixed/heldout-8f42bf7a-B-t1-mixed
+supplementary,A1 → B,mixed,,output,1,1,560.7564544595152,560.7564544595152,560.7564544595152,1,0,heldout-8f42bf7a-A1-t1-mixed/heldout-8f42bf7a-B-t1-mixed
+supplementary,A1 → B,burst,,engine_gap,1,1,-64.67045579585331,-64.67045579585331,-64.67045579585331,1,0,heldout-8f42bf7a-A1-t1-burst/heldout-8f42bf7a-B-t1-burst
+supplementary,A1 → B,burst,,visible_gap,1,1,-72.94202081790381,-72.94202081790381,-72.94202081790381,1,0,heldout-8f42bf7a-A1-t1-burst/heldout-8f42bf7a-B-t1-burst
+supplementary,A1 → B,burst,,engine_tpot,1,1,-68.1035973647607,-68.1035973647607,-68.1035973647607,1,0,heldout-8f42bf7a-A1-t1-burst/heldout-8f42bf7a-B-t1-burst
+supplementary,A1 → B,burst,,engine_first,1,1,-75.05672632815151,-75.05672632815151,-75.05672632815151,1,0,heldout-8f42bf7a-A1-t1-burst/heldout-8f42bf7a-B-t1-burst
+supplementary,A1 → B,burst,,visible_first,1,1,-59.983960290497315,-59.983960290497315,-59.983960290497315,1,0,heldout-8f42bf7a-A1-t1-burst/heldout-8f42bf7a-B-t1-burst
+supplementary,A1 → B,burst,,visible_total,1,1,-73.8367058485256,-73.8367058485256,-73.8367058485256,1,0,heldout-8f42bf7a-A1-t1-burst/heldout-8f42bf7a-B-t1-burst
+supplementary,A1 → B,burst,,output,1,1,148.7137511427245,148.7137511427245,148.7137511427245,1,0,heldout-8f42bf7a-A1-t1-burst/heldout-8f42bf7a-B-t1-burst

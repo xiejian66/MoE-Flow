@@ -1,0 +1,17 @@
+﻿label,split,documents,questions,generation,likelihood,complete,f1,nll,client_retries,nll_retries,source
+A0 首次,development,80,112,25,0,0,,,174,224,runs/heldout-8f42bf7a-A0-t1-quality/full-summary.json
+A0 首次,validation,23,33,0,0,0,,,66,66,runs/heldout-8f42bf7a-A0-t1-quality/full-summary.json
+A0 首次,holdout,37,55,0,0,0,,,110,110,runs/heldout-8f42bf7a-A0-t1-quality/full-summary.json
+A0 首次,all,140,200,25,0,0,,,350,400,runs/heldout-8f42bf7a-A0-t1-quality/full-summary.json
+A1,development,80,112,112,112,112,63.037668300992486,1.9334431698259724,1,0,runs/heldout-8f42bf7a-A1-t1-quality/full-summary.json
+A1,validation,23,33,33,5,5,65.99752559078468,,0,56,runs/heldout-8f42bf7a-A1-t1-quality/full-summary.json
+A1,holdout,37,55,55,55,55,56.4443713942863,2.2570585498220366,4,0,runs/heldout-8f42bf7a-A1-t1-quality/full-summary.json
+A1,all,140,200,200,172,172,61.78141638754314,,5,56,runs/heldout-8f42bf7a-A1-t1-quality/full-summary.json
+B,development,80,112,112,13,13,62.95234476857714,,0,198,runs/heldout-8f42bf7a-B-t1-quality/full-summary.json
+B,validation,23,33,33,33,33,66.83371355740742,1.9498318941386497,0,0,runs/heldout-8f42bf7a-B-t1-quality/full-summary.json
+B,holdout,37,55,55,55,55,56.929634888108,2.25763089024587,0,0,runs/heldout-8f42bf7a-B-t1-quality/full-summary.json
+B,all,140,200,200,101,101,61.998282029760986,,0,198,runs/heldout-8f42bf7a-B-t1-quality/full-summary.json
+A0 复测,development,80,112,112,112,112,59.964816171745355,1.9579072333256557,1,0,runs/heldout-8f42bf7a-A0-t2-quality/full-summary.json
+A0 复测,validation,23,33,33,33,33,65.67036693163446,1.9811179514433581,0,62,runs/heldout-8f42bf7a-A0-t2-quality/full-summary.json
+A0 复测,holdout,37,55,55,55,55,54.3474927736108,2.281728780095298,0,0,runs/heldout-8f42bf7a-A0-t2-quality/full-summary.json
+A0 复测,all,140,200,200,200,200,59.417578327077294,2.0496182656495114,1,62,runs/heldout-8f42bf7a-A0-t2-quality/full-summary.json

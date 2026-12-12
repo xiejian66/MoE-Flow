@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.png binary
+*.csv -text
+*.json -text
+*.csv whitespace=cr-at-eol
+*.json whitespace=cr-at-eol

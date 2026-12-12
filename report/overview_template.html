@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>八卡 MoE 推理实测 · 结果总览</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f7;color:#182734;font:15px/1.58 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main,header>div{max-width:1270px;margin:auto;padding:25px 32px}header{background:#112b36;color:white;border-bottom:4px solid #29b29c}
+header>div{padding-top:32px;padding-bottom:28px}h1,h2,h3,p{margin:0 0 9px}h1{font-size:clamp(24px,3vw,35px);line-height:1.4}
+h2{font-size:21px}h3{font-size:15px}header p,header a{color:#cfdfdf}header small{color:#8cdec8;font-weight:650;letter-spacing:.09em}
+a{color:#006959;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}a:hover{color:#009c83}header a:hover{color:#fff}
+button,select{font:inherit;font-weight:550;background:white;color:#173643;border:1px solid #bbcacf;border-radius:6px;cursor:pointer;padding:7px 13px}
+button[aria-pressed=true]{background:#17655b;color:#fff;border-color:#17655b}button:hover{border-color:#17655b}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #d99816;outline-offset:3px}
+.filters,.row,nav{display:flex;align-items:center;flex-wrap:wrap;gap:10px}.row{justify-content:space-between}nav{gap:21px;font-size:14px}
+.filters{padding:5px 0 15px}.box{background:white;border:1px solid #d7e0e1;border-radius:11px;padding:20px 23px;margin:13px 0 18px}
+.muted,footer{color:#4e6571;font-size:14px}.tiny{font-size:13px}.good{color:#006453;font-weight:650}.warn{color:#975013}
+.callout{background:#edf6f4;padding:13px 16px;border-left:3px solid #16806f;margin:8px 0;line-height:1.8}
+.scroll{overflow:auto;max-width:100%}table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:right;font-size:14px}
+td,th{padding:9px 11px;border-bottom:1px solid #e1e8e9}th{color:#435b67;background:#f7f9fa;font-weight:610}
+tr>:first-child{text-align:left}tr:last-child td{border-bottom:0}tr.focus td{background:#eaf7f3}tr:hover td{background:#f5f8f8}
+.bars{display:grid;gap:12px;margin:18px 0;padding-right:4px}
+.effects{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:10px;margin:15px 0}
+.impact{background:white;padding:15px 16px;border:1px solid #dce6e8;border-radius:9px;line-height:1.5}
+.impact strong{display:block;font-size:26px;font-variant-numeric:tabular-nums}
+.impact span{display:block;font-size:13px;color:#4e6571}
+.impact h3{margin:0 0 6px;font-size:14px}
+.impact p{margin:3px 0;font-size:12px;color:#435b67}
+#examples{border-top:4px solid #117362}
+#examples h2{margin:0}#demoRates{gap:6px;padding:0}
+#demoFacts{margin:12px 0 4px;font-size:15px}
+#demoMetrics{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(166px,1fr));margin:14px 0}
+.demoMetric{padding:12px 14px;background:#f3f7f7;border-radius:6px;font-size:14px}
+.demoMetric strong{display:block;font-size:21px;letter-spacing:-.02em}
+.demoMetric h3{font-size:14px;margin:0}
+#mixedMeter{display:flex;height:14px;border-radius:4px;overflow:hidden;margin:15px 0 9px}
+#mixedLabels{display:flex;gap:5px 19px;flex-wrap:wrap;font-size:14px;margin-bottom:9px}
+#mixedLabels i{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:2px}
+#mixedFacts{margin-top:12px}#mixedPanel h2{margin:0}
+#formalHeading{margin:26px 0 6px}
+.barRow{display:grid;grid-template-columns:minmax(156px,19%) 1fr minmax(180px,24%);align-items:center;gap:15px}
+.lab{font-size:14px}.mini{display:block;color:#526673;font-size:12px}.track{background:#e9eef0;border-radius:4px;height:17px;position:relative}
+.fill{background:#668797;height:100%;border-radius:4px}.bench{background:#1a8774}.four{background:#5065a6}
+.tick{height:23px;width:1.5px;background:#ac5d11;position:absolute;top:-3px}
+.pairs{display:grid;grid-template-columns:1fr 1fr;gap:20px}.pairs .box{margin:0 0 4px}
+#chartTitle{margin:0}#note{margin-top:13px}summary{cursor:pointer;font-weight:600}details{padding:10px 0}
+code{font-family:ui-monospace,Consolas,monospace}code,#hash{overflow-wrap:anywhere}
+.box,.pairs,.row>*,.barRow>*{min-width:0}header small{overflow-wrap:anywhere}
+@media(max-width:790px){main,header>div{padding:18px 13px}.box{padding:14px}.barRow{grid-template-columns:1fr 1fr;gap:4px 8px}.track{grid-column:1/-1;grid-row:2}.val{text-align:right}.pairs{grid-template-columns:1fr;gap:8px}select{max-width:100%}nav{gap:10px}.filters{gap:6px}button,select{font-size:14px;padding:6px 9px}}
+@media print{body{background:white;font-size:10pt}main,header>div{max-width:none;padding:8px}.box{break-inside:avoid}.filters button[aria-pressed=false]{display:none}table{font-size:9pt}td,th{padding:5px}.scroll{overflow:visible}header{background:#fff;color:#111}header a,header p,header small{color:#111}}
+#deadline {width:min(380px,100%);accent-color:#11685a}
+#completionPlot{display:block;width:100%;height:240px}
+#completionPoint{display:flex;flex-wrap:wrap;gap:8px 24px;margin:8px 0}
+#completionPoint b{font-size:16px}
+#completionPlot text{font-size:12px;fill:#485767}
+#completionPlot line{stroke:#dce4e4}
+#completionPlot path{stroke-width:2.5;fill:none;stroke-linejoin:round}
+#longPair{border-top:4px solid #117362}
+#longPair h2{margin-bottom:3px}
+#pairChart{display:block;width:100%;height:194px;cursor:crosshair;touch-action:pan-y}
+#pairLegend{display:flex;flex-wrap:wrap;align-items:center;gap:4px 20px;margin-top:13px;font-size:14px}
+#pairLegend span::before{content:"";display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:50%;background:#687aa4}
+#pairLegend span:last-of-type::before{background:#007a69}
+#pairReadout{font-size:14px;background:#f2f6f6;padding:11px 14px;border-radius:6px;margin:2px 0 11px}
+#pairReadout div{display:flex;flex-wrap:wrap;gap:2px 22px}
+#pairReadout code{font-weight:600}
+#pairReadout input{display:block;width:100%;accent-color:#117362;cursor:pointer;margin:6px 0 8px}
+#pairReadout button{padding:3px 9px;font-size:13px}
+#pairMetrics{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:12px 0}
+#pairMetrics .demoMetric{padding:11px 10px}
+#pairMetrics strong{font-size:clamp(16px,1.45vw,19px)}
+#pairMetrics small{font-size:13px}
+@media(max-width:1150px){#pairMetrics{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:610px){#pairMetrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:380px){#longPair #pairMetrics strong{font-size:14px}}
+@media(max-width:540px){#pairMetrics{grid-template-columns:repeat(2,minmax(0,1fr))}#pairMetrics .demoMetric{padding:8px}#pairMetrics strong{font-size:16px}#pairMetrics h3,#pairMetrics small{font-size:12px}#pairReadout{padding:8px 10px}#pairLegend{gap:2px 13px}}
+</style>
+<header><div>
+<small>QWEN3-30B-A3B-INSTRUCT-2507　·　8 × RTX 4060 Ti 16 GB</small>
+<h1>把慢卡移出主组，整机服务能快多少？</h1>
+<p id="sub"></p>
+<nav><a href="最终结论.md">结果摘要</a><a href="图表与原始证据.md">图表</a><a href="#formalHeading">正式长窗</a><a href="用时拆解.md">时间省在哪</a><a href="优化取舍.md">单项优化</a><a href="optimization-effects.md">每轮收益</a><a href="#perRun">逐轮数据</a><a href="#qa">问答质量</a><a href="slo-sensitivity.html">调整延迟门槛</a><a href="acceptance.md">持续并发</a><a href="并发与到达率.md">并发怎么算</a><a href="分流与链路.md">分流对照</a><a href="WSL链路.md">链路诊断</a><a href="frozen-attempts.csv">全部尝试</a><a href="reproduce.md">复算说明</a></nav>
+</div></header>
+<main>
+<section id="longPair" class="box" hidden>
+<div class="row"><h2 id="pairHeading"></h2><a class="tiny" href="第二轮长窗.md">查看完整拆解 ↗</a></div>
+<p class="muted" id="pairCaption"></p>
+<div id="pairMetrics"></div>
+<div id="pairLegend"><b>完整回答用时（秒）</b><span>七卡</span><span>六加二</span><small class="muted tiny">横轴为计划到达时刻（秒）</small></div>
+<canvas id="pairChart" role="img" aria-label="全部配对回答的用时，使用下方滑块可逐条查看"></canvas>
+<div id="pairReadout">
+<div class="row"><label for="pairIndex" id="pairId"></label><div><button id="pairWorst" type="button">定位六加二最慢一条</button><button id="pairMiddle" type="button">定位中间时刻</button></div></div>
+<input type="range" id="pairIndex" min="0" step="1" aria-label="按计划到达时刻选择一对请求">
+<div id="pairValues" aria-live="polite"></div>
+</div>
+<p id="pairComment"></p>
+<p class="muted tiny">上方统计覆盖完整长窗，滑块只改变选中的请求。其余环节包括发送到选组、末 token 到收全及计时误差。两次部署的实际入场节奏不同。<a href="figures/round2-tail.png">查看分位数图</a> · <a href="round2-requests.csv">逐请求表</a> · <a href="walkthrough-final/walkthrough.md">手算验收</a> · <a href="#formalHeading">含首轮的全部结果</a></p>
+</section>
+<section id="examples" class="box" hidden>
+<div class="row"><h2>开发短测　七张快卡 → 六加二按积压分流</h2>
+<div class="filters" id="demoRates" role="group" aria-label="开发短测每秒计划请求数"></div></div>
+<p id="demoFacts" aria-live="polite"></p>
+<div id="demoMetrics"></div>
+<p class="muted" id="demoReadout"></p>
+<p class="muted tiny">每个负载各取一对 60 秒短窗，输出固定为 256 token。首字、出字和整条用时取 WSL 端 P95，出字间隔先在每条流内取 P95。引擎只计真实提交的 token。每档比较的是整套布局与分流方案，不能拆成单个开关的贡献，也不能单凭短测推断持续容量。</p>
+</section>
+<section id="mixedPanel" class="box" hidden>
+<div class="row"><h2>留出混合负载　八卡 W4 → 六加二</h2>
+<div id="lengthChoices" class="filters" role="group" aria-label="按输入长度查看节省时间"></div></div>
+<p id="mixedFacts" aria-live="polite"></p>
+<p id="mixedMeans"></p>
+<div id="mixedMeter" aria-hidden="true"></div><div id="mixedLabels"></div>
+<p class="muted tiny" id="mixedLimit"></p>
+<p class="muted tiny">同一条 Azure 长度与到达轨迹，各跑一次。其余环节包括发出到选组、末 token 到收全及计时误差。各段均值可以相加，P95 不能相加。<a href="用时拆解.md">分段原理</a> · <a href="mixed-by-length.csv">下载分组表</a> · <a href="service-interval-requests.csv">逐条核对</a></p>
+</section>
+<h2 id="formalHeading">正式留出测试　同一批计划请求的实际结果</h2>
+<p id="scope" class="muted" hidden></p>
+<div id="tabs" class="filters" role="group" aria-label="到达负载"></div>
+<div class="row"><span id="context" class="muted"></span><label>对手　<select id="opponent"></select></label></div>
+<div id="lead" class="callout" aria-live="polite"></div>
+<div id="effectRows" class="scroll" hidden></div>
+<p id="effectCaution" class="muted tiny" hidden>存在未配对的请求，按轮分别列出，避免把极少数成功样本与完整窗口等权合并。负百分比表示时延下降。引擎和 WSL 间隔均先在流内取 P95，再跨请求取 P95。整条更快的分母是两组均收全的等长请求数。窗内产出按全部提交的 token 计，入场数可能不同。<a href="optimization-effects.csv">原始数值</a></p>
+<div id="effects" class="effects"></div>
+<p class="muted" id="matchedDelivery" hidden></p>
+<p class="muted tiny" id="effectDetails">卡片按同一轮同一份请求比较 B 相对所选对手的变化，展示各轮百分比的中位数。前四项为 P95，越低越好。仅对比双方都收全、输入输出等长且该项可观测的同一请求。窗内产出按全部输出 token/s 计算，越高越好。<a href="optimization-effects.csv">查看各轮分母和原值</a>。</p>
+<section class="box" id="admissionBox" hidden>
+<h2>同样的发压计划，服务器接到了多少？</h2>
+<p class="muted" id="admissionNote"></p>
+<div class="scroll" id="admissionTable"></div>
+<p class="muted tiny">从计划请求开始，按同一编号核对网关选组、引擎正常生成 256 个 token 和 WSL 收全。只要某一段缺失，下一段就不能计入。“最长空档”是对齐后的服务器窗内没有新选组的最长估计时长。实际入场节奏差异会改变队列和批量。<a href="引擎配对.md">双方引擎算完的同一批</a> · <a href="实际入场.md">校时误差与选组速率</a> · <a href="tunnel-incidents.md">隧道异常</a></p>
+</section>
+<section class="box" id="completionBox" hidden>
+<div class="row"><h2>从发出到收全，一共要等多久？</h2><label for="deadline">观察到第 <strong id="elapsed"></strong> 秒</label></div>
+<input id="deadline" type="range" min="0" max="120" value="15" step=".5" aria-label="查看发出后不同时间的完整回答比例">
+<div id="completionPoint" aria-live="polite"></div>
+<svg id="completionPlot" role="img" aria-label="横轴为实际发送后秒数，纵轴为收全请求占计划请求的百分比"></svg>
+<p class="muted tiny">每条流从 WSL 实际发送算到完整结束，分母为该方案本档全部已选窗口的计划到达数。失败、超时、未发送成功的请求留在分母。滑块只用来读图，不影响正式计分。两边收全差异大时，先看这张图，再判断共同样本能代表多少请求。<a href="planned-completions.csv">逐轮明细</a></p>
+</section>
+<section class="box">
+<div class="row"><h2 id="chartTitle">每轮取值与轮间均值</h2><label>查看指标　<select id="metric"></select></label></div>
+<div id="bars" class="bars"></div><p class="muted" id="chartCaption"></p>
+<details><summary>指标怎么算</summary>
+<p>WSL 从计划到达中取分母，拒绝、超时和失败均保留。首字从实际发送到首个可见内容，输入不超过 2,048 个 token 的上限为 2 秒，长输入为 8 秒。每条流先取相邻内容块间隔的 P95，须不超过 100 毫秒。一个多 token 回答如果只收到一块，缺乏间隔证据。达标数除以计分秒数得到有效吞吐。</p>
+<p>时延表先算每条流自己的 P95，再对有观测的请求取 P95。引擎使用真实 token 时间，网关和 WSL 使用各自时钟的内容块时间。链路差异可能来自写回、隧道、网络或本机调度。协议中的 2 秒、8 秒和 100 毫秒是本项目的体验目标。</p>
+<p>持续并发只看尚未结束、最近 100 毫秒内提交过非首 token 的独立请求。至少九成时间维持 K 路、至少 95% 计划到达通过时延目标、队列稳定且排空、有效窗长不低于 600 秒，才记录该轮通过的档位。下面报告时钟误差下的保守覆盖率。</p>
+</details></section>
+<div class="pairs">
+<section class="box"><h2>同轮差值</h2><div id="deltas" class="scroll"></div><p class="muted tiny">每格用六加二候选 B 减去同轮所选对手。时延负值表示缩短。达标数和吞吐正值表示增加。</p></section>
+<section class="box"><h2>各阶段满足体验目标的请求数</h2><div class="scroll" id="delivery"></div><p class="muted tiny">各段独立判断。相邻列的差是净变化，可能同时包含失去与新增的达标请求。最终计分采用 WSL 列。</p></section>
+</div>
+<section class="box" id="perRun"><h2>逐轮实测</h2><p class="muted">点击方案编号可打开原始评分。首字和流内间隔均为 P95。表中“收全”指流完整返回，时延超线也会计入。主图和逐轮表分别使用每组全部可观测值，配对卡片只取双方的共同样本。</p><div id="detail" class="scroll"></div><p id="note" class="muted"></p></section>
+<section id="extra" class="box" hidden><h2>四副本每秒 10 条的独立复查</h2>
+<p class="muted">开发短测中 SSH 连接中断两次。以下在原定轮次后独立冷启，沿用同一份每秒 10 条的清单，单列全部复查记录，不参与上方任何配对、排名或均值。<a href="../runs/B4-protocol/transport-recheck.json">复查方案</a></p>
+<div class="scroll" id="extraRows"></div></section>
+<section class="box" id="qa"><h2>自然结束回答与参考答案质量</h2><p class="muted" id="qainfo"></p><div class="scroll" id="quality"></div>
+<p class="muted tiny">F1 最多下降 1 点，NLL 最多增加 0.01 nat/token。表内按点估计检查。未收全的原始计分只作存档。<a href="质量复核.md">质量覆盖与文档配对区间</a> · <a href="留出逐题比较.md">逐题变化与失分例子</a> · <a href="frozen-quality-pairs.csv">原始质量记录</a></p></section>
+<footer><p>基础方案 A1 至 A5 与候选采用相同的专家 W4 权重。各布局实际参与卡数、流水线方式和 KV 分配会变化。B4 用四个双卡副本。每条请求只在入场时选组，直至结束。</p><p id="hash"></p></footer>
+</main>
+<script>
+"use strict";
+const db=__MOE_DATA__;
+const $=id=>document.getElementById(id);
+const names={A0:"八卡 BF16",A1:"八卡 EP8",A2:"七卡 EP7",A3:"六卡 EP6",A4:"EP6 + EP2",A5:"EP6 + PP2 静态",S1:"六加二按积压",B4:"四个 PP2",B:db.variants.S1?"六加二加主组限额":"六加二按积压"};
+const keys=Object.keys(names), order=(a,b)=>keys.indexOf(a.v)-keys.indexOf(b.v)||a.round-b.round;
+const tabs={"r2.5":"主负载 2.5","r5":"压力 5","r7.5":"压力 7.5","r10":"压力 10",low:"低负载 1",mixed:"Azure 混合",burst:"长文突发"};
+const metrics={speed:["有效吞吐","条/秒",1,3],p:["时延达标率","%",1,2,95],client:["WSL 流内间隔","ms",.001,2],engine:["引擎 token 间隔","ms",.001,2],short:["短输入首字","秒",.000001,2],long:["长输入首字","秒",.000001,2],tps:["引擎窗内产出","token/s",1,1],k64:["64 路覆盖下界","%",100,2,90],k128:["128 路覆盖下界","%",100,2,90],k256:["256 路覆盖下界","%",100,2,90]};
+const f=(x,d=2,sg=false)=>x===null||x===undefined||!Number.isFinite(x)?"—":(sg&&x>0?"+":"")+x.toFixed(d);
+const avg=x=>x.length&&x.every(Number.isFinite)?x.reduce((a,b)=>a+b,0)/x.length:null;
+const sub=(a,b,m=1)=>a===null||b===null?null:(a-b)*m;
+const us=(x,k)=>x===null?null:x*k;
+const val=(x,m)=>m==="p"?100*x.p/x.n:us(x[m],metrics[m][2]);
+const esc=s=>String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+const link=(r,t)=>'<a href="../'+esc(r.source)+'" title="'+esc(r.id||r.source)+'">'+esc(t)+'</a>';
+const table=(head,rows)=>'<table><thead><tr>'+head.map(h=>'<th scope="col">'+h+'</th>').join("")+'</tr></thead><tbody>'+rows.map(r=>'<tr class="'+(r[0]==="B"?"focus":"")+'">'+r.slice(1).map(v=>'<td>'+v+'</td>').join("")+'</tr>').join("")+'</tbody></table>';
+const group=p=>db.data.filter(x=>x.profile===p).sort(order);
+function showLongPair(pair){
+ const rows=group("r2.5").filter(r=>r.round===2), a=rows.find(r=>r.v==="A2"), b=rows.find(r=>r.v==="B");
+ const {points,totals,tail}=pair, number=n=>n.toLocaleString("zh-CN");
+ const worst=points.reduce((i,p,j)=>p[4]>points[i][4]?j:i,0), middle=Math.floor(points.length/2);
+ const slider=$("pairIndex"), canvas=$("pairChart"), ctx=canvas.getContext("2d");
+ $("longPair").hidden=false;
+ $("pairHeading").textContent="六加二有 "+number(totals.faster)+" 条更早答完，完整回答 P95 却更慢";
+ $("pairCaption").innerHTML="正式第二轮　·　每秒 2.5 条　·　计分 620 秒　·　每条生成 256 个 token　·　"+link(a,"七卡")+"和"+link(b,"六加二")+"各收全 "+number(a.n)+" 条";
+ const cards=[
+   ["可见出字间隔 P95",a.client/1000,b.client/1000,"毫秒",2,false],
+   ["完整回答中位数",totals.A2.median/1e6,totals.B.median/1e6,"秒",2,false],
+   ["完整回答 P95",totals.A2.p95/1e6,totals.B.p95/1e6,"秒",2,false],
+   ["首字 P95",a.short/1e6,b.short/1e6,"秒",3,false],
+   ["达标回答",a.p,b.p,"条",0,true],
+   ["窗内产出",a.tps,b.tps,"token/s",2,true]];
+ $("pairMetrics").innerHTML=cards.map(([key,x,y,unit,d,up])=>{
+   const diff=100*(y/x-1), tint=Math.abs(diff)<.1?"muted":(up?diff>0:diff<0)?"good":"warn";
+   return '<div class="demoMetric"><h3>'+key+' <small class="muted">'+unit+'</small></h3><strong>'+f(x,d)+' → '+f(y,d)+'</strong><small class="'+tint+'">'+f(diff,2,true)+'%</small></div>';
+ }).join("");
+ $("pairComment").innerHTML="六加二最慢的 <b>"+tail.count+" 条</b>均计划在第 "+f(tail.begin_s,1)+"～"+f(tail.last_s,1)+" 秒到达。网关一度连续 "+f(pair.routeGap)+" 秒没有选组，随后一秒内最多选了 "+pair.routePeak+" 条。六加二同时至少 64 路真实出字的时间只占 <b>"+f(100*b.k64)+"%</b>，持续 64 路未通过。";
+ // Each point stores id, planned offset, destination and two pairs of measured durations in microseconds.
+ const left=33, right=14, top=10, maxTime=620;
+ const ceiling=10*Math.ceil(Math.max(...points.map(p=>Math.max(p[3],p[4])))/1e7);
+ slider.max=String(points.length-1);
+ function plot(index){
+   const w=canvas.clientWidth,h=canvas.clientHeight,dpr=window.devicePixelRatio||1;
+   if(w<left+right+1||h<60)return;
+   canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.scale(dpr,dpr);
+   const x=t=>left+(w-left-right)*t/maxTime, y=v=>h-23-(h-top-23)*v/ceiling;
+   ctx.fillStyle="#fae8d6";ctx.fillRect(x(tail.begin_s),top,x(tail.last_s)-x(tail.begin_s),y(0)-top);
+   ctx.font='12px "Microsoft YaHei",sans-serif';ctx.textAlign="right";
+   for(let v=0;v<=ceiling;v+=10){
+     ctx.fillStyle="#dce5e7";ctx.fillRect(left,y(v),w-left-right,1);
+     ctx.fillStyle="#4e6571";ctx.fillText(String(v),left-8,y(v)+4);
+   }
+   ctx.textAlign="center";
+   for(let t=0;t<=600;t+=w<550?200:100)ctx.fillText(String(t),x(t),h-4);
+   ctx.fillStyle="#9e551d";ctx.fillRect(x(points[index][1]),top,1,y(0)-top);
+   for(const j of [3,4]){
+     ctx.fillStyle=j===3?"#687aa4":"#007a69";ctx.globalAlpha=.68;
+     for(const p of points)ctx.fillRect(x(p[1])-1,y(p[j]/1e6)-1,2.3,2.3);
+     const p=points[index];ctx.globalAlpha=1;ctx.beginPath();ctx.arc(x(p[1]),y(p[j]/1e6),4.3,0,2*Math.PI);
+     ctx.fill();ctx.strokeStyle="white";ctx.lineWidth=1.4;ctx.stroke();
+   }
+ }
+ function choose(index){
+   const p=points[index], route=p[2]==="main"?"主组":"辅助组";
+   slider.value=String(index);
+   $("pairId").innerHTML='<code>'+esc(p[0])+'</code>　计划第 '+f(p[1],1)+' 秒　六加二分到'+route;
+   const fmt=(x,y)=>f(x/1e6)+' → '+f(y/1e6)+' 秒';
+   slider.setAttribute("aria-valuetext","第 "+f(p[1],1)+" 秒，七卡到六加二用时 "+fmt(p[3],p[4]));
+   $("pairValues").innerHTML="<b>完整回答　"+fmt(p[3],p[4])+"</b><span>选组到末 token　"+fmt(p[5],p[6])+"</span><span>其余环节　"+fmt(p[3]-p[5],p[4]-p[6])+"</span>";
+   plot(index);
+ }
+ slider.oninput=()=>choose(+slider.value);
+ $("pairWorst").onclick=()=>choose(worst);
+ $("pairMiddle").onclick=()=>choose(middle);
+ canvas.onclick=e=>{
+   const pos=(e.clientX-canvas.getBoundingClientRect().left-left)/(canvas.clientWidth-left-right);
+   choose(Math.min(points.length-1,Math.max(0,Math.round(pos*points.length))));
+ };
+ window.addEventListener("resize",()=>plot(+slider.value));
+ choose(worst);
+}
+if(db.longPair)showLongPair(db.longPair);
+function showExample(r){
+ const choices={"visible_first":["首字 · 秒",1e6],"visible_gap":["出字间隔 · ms",1e3],"visible_total":["整条回答 · 秒",1e6],"engine_gap":["引擎间隔 · ms",1e3],"output":["窗内产出 · token/s",1]};
+ for(const el of $("demoRates").children)el.setAttribute("aria-pressed",String(+el.dataset.rate===r.rps));
+ $("demoFacts").innerHTML="每秒 "+r.rps+" 条时，"+link(r.sides[0],"七卡")+" 和 "+link(r.sides[1],"六加二")+" 均收全 "+r.n+" 条。其中 <b>"+r.faster+" 条</b>在六加二上更早答完。";
+ $("demoMetrics").innerHTML=Object.entries(choices).map(([key,[label,unit]])=>{
+   const [a,b]=r.metrics[key],pct=100*(b/a-1),cls=(key==="output"?pct:-pct)>0?"good":"warn";
+   return '<div class="demoMetric"><h3>'+label+'</h3><strong class="'+cls+'">'+f(pct,Math.abs(pct)<1?2:1,true)+'%</strong>'+f(a/unit,unit===1?1:2)+' → '+f(b/unit,unit===1?1:2)+'</div>';
+ }).join("");
+ $("demoReadout").textContent=({"10":"整条回答的尾部用时缩短约三成。两边都消化了这批请求，整机产出接近。","7.5":"出字间隔缩短了，但首字更慢。整条用时的 P95 几乎没变。","5":"客户端等待缩短，计分窗内产出也减少了。窗外完成的部分不计入窗内产出。","2.5":"引擎出字间隔改善较大，客户端可见的改善幅度较小。"})[String(r.rps)];
+}
+if(db.examples?.length){
+ $("examples").hidden=false;
+ for(const r of db.examples){
+   const el=document.createElement("button");el.dataset.rate=r.rps;el.textContent=r.rps+" 条/秒";
+   el.onclick=()=>showExample(r);$("demoRates").append(el);
+ }
+ showExample(db.examples.at(-1));
+}
+function showMixed(key){
+ const x=db.mixed[key],tail=k=>x[k+"_tail"].map(n=>f(n)).join(" → ");
+ for(const el of $("lengthChoices").children)el.setAttribute("aria-pressed",String(el.dataset.bucket===key));
+ const runs=group("mixed"),side=(v,t)=>link(runs.find(r=>r.v===v),t);
+ $("mixedFacts").innerHTML=side("A1","八卡")+" 和 "+side("B","六加二")+" 各收全 "+x.n+" 条，逐条输入和输出等长。六加二有 <b>"+x.total_earlier+" 条更早收全</b>，WSL 完整回答 P95 为 <b>"+tail("total")+" 秒</b>，选组至末 token 的 P95 为 "+tail("core")+" 秒。";
+ $("mixedMeans").textContent="每条从发送到收全平均节省 "+f(x.total)+" 秒，其中服务端选组到生成结束节省 "+f(x.core)+" 秒。";
+ const pieces=[["选组至首 token","first","#356a86"],["首至末 token","decode","#128574"],["其余环节","outside","#b77932"]];
+ const positive=x.total>0&&pieces.every(([,k])=>x[k]>=0);
+ $("mixedMeter").style.display=positive?"flex":"none";
+ $("mixedMeter").innerHTML=positive?pieces.map(([,k,c])=>'<span style="width:'+(100*x[k]/x.total)+'%;background:'+c+'"></span>').join(""):"";
+ $("mixedLabels").innerHTML=pieces.map(([title,k,c])=>'<span><i style="background:'+c+'"></i>'+title+' '+f(x[k])+' 秒</span>').join("");
+ $("mixedLimit").textContent="本组共输出 "+x.output_tokens.toLocaleString("zh-CN")+" 个 token，六加二主组接收 "+x.main+" 条，辅助组接收 "+x.aux+" 条。"+(key==="long"?"本组仅 "+x.n+" 条，P95 恰为样本最大值。":"")+"这组短轨迹只用于比较时延，无法证明持续容量。";
+}
+if(db.mixed){
+ $("mixedPanel").hidden=false;
+ for(const [key,title] of [["all","全部"],["short","≤ 2048 token"],["long","> 2048 token"]]){
+   const el=document.createElement("button");el.textContent=title;el.dataset.bucket=key;
+   el.onclick=()=>showMixed(key);$("lengthChoices").append(el);
+ }
+ showMixed("all");
+}
+let selected="r2.5";
+function completionPlot(){
+ const list=group(selected),opp=$("opponent").value,box=$("completionBox");
+ if(!db.curves){box.hidden=true;return}
+ box.hidden=false;
+ const sec=Number($("deadline").value);
+ $("elapsed").textContent=String(sec);
+ const graph=$("completionPlot"),w=Math.max(235,graph.clientWidth),width=w-56;
+ graph.setAttribute("viewBox","0 0 "+w+" 240");
+ const x=t=>39+t/120*width,y=q=>204-189*q;
+ const segments=[];
+ for(const v of [0,.25,.5,.75,1]){
+  segments.push('<line x1="39" x2="'+(w-17)+'" y1="'+y(v)+'" y2="'+y(v)+'"/><text text-anchor="end" x="34" y="'+(y(v)+4)+'">'+(v*100)+'%</text>');
+ }
+ for(let t=0;t<=120;t+=(w<480?30:15))segments.push('<text x="'+x(t)+'" y="226" text-anchor="middle">'+t+'s</text>');
+ const notes=[];
+ for(const [v,color] of [[opp,"#86501f"],["B","#006959"]]){
+  const series=list.filter(r=>r.v===v);
+  if(!series.length)continue;
+  const planned=series.reduce((s,r)=>s+r.n,0);
+  const times=series.flatMap(r=>db.curves[r.id]).sort((a,b)=>a-b);
+  let count=0,track="M39 204",index=0;
+  for(const t of times){
+   if(t<=sec*1e6)count++;
+   if(t<=120e6)track+="H"+x(t/1e6).toFixed(2)+"V"+y(++index/planned).toFixed(2);
+  }
+  segments.push('<path stroke="'+color+'" d="'+track+'H'+x(120)+'"/>');
+  notes.push('<span><b style="color:'+color+'">'+v+'　'+f(count*100/planned,1)+'%</b>　'+count+' / '+planned+' 条</span>');
+ }
+ segments.push('<line style="stroke:#405668;stroke-dasharray:4 3" x1="'+x(sec)+'" x2="'+x(sec)+'" y1="8" y2="204"/>');
+ graph.innerHTML=segments.join("");$("completionPoint").innerHTML=notes.join("");
+}
+$("deadline").addEventListener("input",completionPlot);
+window.addEventListener("resize",completionPlot);
+function draw(){
+ completionPlot();
+ const list=group(selected),variants=[...new Set(list.map(r=>r.v))],metric=$("metric").value,m=metrics[metric],opp=$("opponent").value;
+ const subset=list.filter(x=>(x.v===opp||x.v==="B")&&db.admission?.[x.id]).sort((a,b)=>a.round-b.round);
+ $("admissionBox").hidden=!subset.length;
+ if(subset.length){
+  const sum=fn=>subset.reduce((s,r)=>s+fn(r,db.admission[r.id]),0);
+  $("admissionNote").textContent="所选方案共计划 "+sum(r=>r.n)+" 条，其中 "+sum((r,s)=>r.n-s.route)+" 条缺少网关记录，"+sum((r,s)=>s.route-s.full)+" 条已选组但未生成完整回答，"+sum((r,s)=>s.full-r.ok)+" 条引擎已完成但 WSL 没收全。";
+  $("admissionTable").innerHTML=table(["轮次与方案","计划","网关选组","引擎完成","WSL 收全","收全比例","最长空档 s"],subset.map(r=>{
+   const s=db.admission[r.id];
+   return [r.v,link(r,"R"+r.round+" · "+r.v),r.n,s.route,s.full,r.ok,f(r.ok*100/r.n,1)+"%",f(s.pause)];
+  }));
+ }
+ const available=list.filter(x=>x.v===opp),candidates=list.filter(x=>x.v==="B");
+ const paired=candidates.map(x=>[x,available.find(y=>y.round===x.round)]).filter(pair=>pair[1]);
+ const b=paired.map(pair=>pair[0]),base=paired.map(pair=>pair[1]);
+ const n=paired.length;
+ const rounds=n?"与当前对手有 "+n+" 轮可配对，条形图展示各方案已测各轮的均值和原值。":"本档没有完整配对，仅展示已经测得的窗口。";
+ $("context").textContent=(selected.startsWith("r")?"每秒 "+selected.slice(1)+" 条，预热 40 秒，计分 620 秒。":"补充清单，单独查看。")+rounds;
+ const changes=b.map(x=>db.effects.find(y=>y.id===x.id&&y.control===opp));
+ const common=changes.reduce((sum,x)=>sum+x.common,0);
+ const total=b.reduce((sum,x)=>sum+x.n,0);
+ const completed=arr=>arr.reduce((sum,x)=>sum+x.ok,0);
+ const cards={engine_gap:"引擎 token 间隔",visible_gap:"WSL 出字间隔",visible_first:"WSL 首字",visible_total:"WSL 完整回答",output:"引擎窗内产出"};
+ $("effects").innerHTML=Object.entries(cards).map(([k,title])=>{
+   const samples=changes.map(x=>x[k]),values=samples.map(x=>x.pct).filter(Number.isFinite).sort((a,b)=>a-b);
+   const j=values.length,h=Math.floor(j/2),mid=!j?null:j%2?values[h]:(values[h-1]+values[h])/2;
+   const sign=k==="output"?1:-1,cls=common<total?"":mid*sign>0?"good":mid*sign<0?"warn":"";
+   const span=j>1?f(values[0],1,true)+"% 至 "+f(values[j-1],1,true)+"%":j===1?"单轮观测":"无相对变化值";
+   const scope=common<total?(k==="output"?"实际入场可能不同":"仅限配对样本"):"";
+   const count=key=>samples.reduce((s,z)=>s+z[key],0);
+   const text=k==="output"?values.filter(x=>x>0).length+" / "+j+" 轮产出增加":count("faster")+" / "+count("n")+" 条变快";
+   return '<div class="impact"><h3>'+title+'</h3><strong class="'+cls+'">'+(j?f(mid,1,true)+"%":"—")+'</strong><span>'+(scope?scope+' · ':'')+span+'</span><p>'+text+(j<n?" · 有效 "+j+"/"+n+" 轮":"")+'</p></div>';
+ }).join("");
+ const kz=b.filter(x=>x.levels&&x.levels.split(",").includes("64")).length;
+ const splitRounds=n>1 && common<total;
+ $("effectRows").hidden=!splitRounds;
+ $("effectCaution").hidden=!splitRounds;
+ $("effects").style.display=n&&!splitRounds?"":"none";
+ $("effectDetails").hidden=!n||splitRounds;
+ if(splitRounds){
+   const pct=x=>Number.isFinite(x.pct)?f(x.pct,2,true)+"%":"—";
+   $("effectRows").innerHTML=table(["轮次","等长配对 / 计划","WSL 完整回答 P95","整条更快","WSL 首字","WSL 间隔","引擎间隔","窗内产出"],changes.map((x,i)=>["","R"+b[i].round,x.common+" / "+b[i].n,pct(x.visible_total),x.visible_total.faster+" / "+x.visible_total.n,pct(x.visible_first),pct(x.visible_gap),pct(x.engine_gap),pct(x.output)]));
+ }
+ if(n&&common<total){
+  $("lead").style.borderLeftColor="#b46410";
+  $("lead").style.background="#fff4e3";
+ }else{
+  $("lead").style.removeProperty("background");
+  $("lead").style.removeProperty("border-left-color");
+ }
+ const cohorts=db.pairedDelivery?.filter(x=>x.profile===selected&&x.control===opp)||[];
+ $("matchedDelivery").hidden=!cohorts.length;
+ if(cohorts.length){
+    const ct=key=>cohorts.reduce((s,x)=>s+x[key],0);
+    $("matchedDelivery").innerHTML="同轮同 ID 的请求中，双方都收全 "+ct("both")+" 条，只有 "+esc(opp)+" 收全 "+ct("only_control")+" 条，只有 B 收全 "+ct("only_B")+" 条，双方都没收全 "+ct("neither")+" 条。<a href='paired-deliveries.csv'>逐轮核对</a>";
+ }
+ $("lead").textContent=n?opp+" → B，"+n+" 轮合计各计划 "+total+" 条，收全 "+completed(base)+" → "+completed(b)+" 条。可等长配对 "+common+" 条（"+f(common*100/total,1)+"%）。"+(common<total?"下方时延变化只描述收全的共同样本，无法推断全体请求的收益。":"")+(selected.startsWith("r")?"B 在 "+n+" 轮中有 "+kz+" 轮通过持续 64 路验收。":"本档不参与持续并发验收。"):"本档缺少同轮对手，不计算相对收益。已完成的单侧结果保留在下表。";
+ const bars=variants.map(v=>{const a=list.filter(x=>x.v===v).map(x=>val(x,metric));return {v,a,y:avg(a)}});
+ const max=m[1]==="%"?100:Math.max(1e-9,...bars.flatMap(t=>t.a.filter(Number.isFinite)));
+ $("bars").innerHTML=bars.map(t=>{
+  const style=t.v==="B"?"bench":t.v==="B4"?"four":"";
+  const strong=t.y===null?"缺少完整观测":f(t.y,m[3])+" "+m[1];
+  return '<div class="barRow"><div class="lab"><b>'+t.v+'</b>　'+names[t.v]+'</div><div class="track">'+(m[4]?'<i class="tick" style="left:'+m[4]+'%"></i>':'')+'<div class="fill '+style+'" style="width:'+((t.y||0)*100/max)+'%"></div></div><div class="val"><b>'+strong+'</b><span class="mini">'+(t.a.length>1?t.a.map(x=>f(x,m[3])).join(" / "):"")+'</span></div></div>'}).join("");
+ $("chartCaption").textContent=(m[4]?"棕线标出单轮 "+m[4]+"% 的要求。均值只作描述。":"各方案使用相同横轴，按本档最大观测值缩放。")+" 缺失观测不按零分代替。"+(metric==="client"||metric==="engine"?"此处展示跨请求尾部，单条是否达标仍逐请求判定。":"");
+ $("deltas").innerHTML=table(["轮次","可见间隔 ms","引擎间隔 ms","达标数","条/秒"],paired.map(([x,y])=>["","R"+x.round,f(sub(x.client,y.client,.001),2,true),f(sub(x.engine,y.engine,.001),2,true),f(x.p-y.p,0,true),f(sub(x.speed,y.speed),3,true)]));
+ $("delivery").innerHTML=table(["方案","引擎","网关","WSL","计划"],list.filter(r=>r.v===opp||r.v==="B").sort((a,b)=>a.round-b.round).map(x=>[x.v,"R"+x.round+" · "+x.v,f(x.ep,0),f(x.gp,0),x.p,x.n]));
+ $("detail").innerHTML=table(["轮次与方案","收全 / 计划","达标数","达标率","短首字 s","长首字 s","WSL 间隔 ms","引擎间隔 ms","64 路下界","最高通过档"],list.map(x=>[x.v,link(x,"R"+x.round+" · "+x.v+" / t"+x.a),x.ok+" / "+x.n,x.p,f(100*x.p/x.n,2)+"%",f(us(x.short,1e-6)),f(us(x.long,1e-6)),f(us(x.client,.001)),f(us(x.engine,.001)),x.levels===null?"—":f(x.k64*100)+"%",x.levels===null?"不验收":x.levels.split(",").pop()||"无"]));
+ $("note").textContent="t 后为尝试编号。正式评测共选入 "+db.data.length+" 个窗口，另有 "+db.extras+" 个未选入的尝试保留在全部尝试表。";
+}
+function switchTo(profile){
+ selected=profile; const list=group(profile),prev=$("opponent").value,m=$("metric").value;
+ for(const el of $("tabs").children)el.setAttribute("aria-pressed",String(el.dataset.key===profile));
+ const opps=[...new Set(list.map(x=>x.v).filter(x=>x!=="B"))];
+ $("opponent").replaceChildren(...opps.map(v=>new Option(v+" · "+names[v],v)));
+ if(!opps.length)$("opponent").add(new Option("无同轮对手",""));
+ $("opponent").disabled=!opps.length;
+ $("opponent").value=opps.includes(prev)?prev:opps.includes("A2")?"A2":opps[0]||"";
+ const valid=Object.keys(metrics).filter(k=>(!k.startsWith("k")||profile.startsWith("r"))&&list.some(r=>val(r,k)!==null));
+ $("metric").replaceChildren(...valid.map(k=>new Option(metrics[k][0],k)));
+ $("metric").value=valid.includes(m)?m:valid.includes("client")?"client":valid[0];draw();
+}
+$("sub").textContent="本机 WSL 开环发压　/　"+(db.route==="direct"?"直连":"SOCKS 转发")+"　/　"+(db.transport==="compressed"?"压缩":"普通")+" SSH 隧道　/　各方案独立冷启";
+if(db.scope){
+ $("scope").hidden=false;
+ $("scope").innerHTML="服务器可用时间缩短后，优先测八卡、七卡和六加二。主负载完成 <b>"+db.scope.primary+"/9</b> 个长窗。包含压力测试在内，原计划 "+db.scope.expected+" 个长窗中共选入 "+db.scope.steady+" 个。其余项目见<a href='frozen-schedule.csv'>原计划和缺测记录</a>。";
+}
+for(const [key,title] of Object.entries(tabs)){
+ if(!group(key).length)continue;
+ const button=document.createElement("button");button.textContent=title;button.dataset.key=key;
+ button.onclick=()=>switchTo(key);$("tabs").append(button);
+}
+for(const id of ["metric","opponent"])$(id).addEventListener("change",draw);
+const q=db.quality.sort(order);
+if(db.recovery.length){
+ $("extra").hidden=false;
+ $("extraRows").innerHTML=table(["尝试","收全 / 计划","引擎间隔 ms","WSL 间隔 ms","64 路下界","达标数","发送与记录匹配"],db.recovery.map(x=>["",link(x,"B4 / t"+x.attempt),x.ok+" / "+x.n,f(us(x.engine,.001)),f(us(x.gap,.001)),x.lower===null?"—":f(100*x.lower)+"%",x.timely,x.complete?"有效":"不完整"]));
+}
+$("qainfo").textContent=(q.length?"全套 200 题按文档分组。这里单列未参与选择的 "+q[0].docs+" 篇文档、"+q[0].n+" 道题。F1 越高越好，NLL 越低越好。":"")+(db.scope?.missingQuality?.length?" 尚缺 "+db.scope.missingQuality.join("、")+" 的完整质量记录，不能确认这些方案通过质量要求。":"");
+$("quality").innerHTML=table(["方案","观测或配对 / 应有","F1","F1 变化","NLL","NLL 变化","质量容忍线"],q.map(r=>{
+ const complete=r.complete===r.n;
+ return [r.v,link(r,r.v+" · "+names[r.v]),r.complete+" / "+r.n,
+  complete?f(r.f1,3):"—",complete?f(r.df1,3,true):"—",complete?f(r.nll,5):"—",complete?f(r.dnll,5,true):"—",
+  !complete?"记录不完整":r.v==="A0"?"基准":r.passQA?'<span class="good">通过</span>':'<span class="warn">超线</span>'];
+}));
+if(q.some(r=>r.complete!==r.n))$("qainfo").textContent+=" 记录不完整的对照不展示模型分数，不能把未收到的回答当成模型答错。";
+if(db.qaReview){
+ const {observations,comparisons}=db.qaReview;
+ $("qainfo").textContent="留出集有 37 篇原文、55 道题。三组完整观测中各有两条触及 128 token 输出上限。首次 BF16 运行遇到断连，参考概率缺失。另列补充复测，独立于首次协议。";
+ const vals=observations.map(x=>["",link(x,x.label),x.generation+" / "+x.questions,x.likelihood+" / "+x.questions,f(x.f1,3),f(x.nll,5)]);
+ const pairs=comparisons.map(x=>["",link(x,x.label),x.scope,x.paired+" / "+x.questions,f(x.df1,3,true),f(x.dnll,5,true),
+    x.within===null?"缺测":x.within?'<span class="good">通过</span>':'<span class="warn">超线</span>']);
+ $("quality").innerHTML=table(["方案","收到回答","得到概率","F1 分","NLL nat/token"],vals)+
+     (pairs.length?'<h3 style="margin-top:18px">相同问题的变化量</h3>'+table(["对照 → 候选","类型","完整配对","F1 变化","NLL 变化","点估计"],pairs):"");
+}
+$("hash").textContent="合同 SHA-256　"+db.digest;
+switchTo(selected);
+</script>
+</html>

@@ -1,0 +1,6 @@
+﻿control,profile,round,parent,candidate,planned,both,only_control,only_B,neither
+A1,r2.5,1,formal-8f42bf7a-r1-A1-t1,formal-8f42bf7a-r1-B-t1,1550,0,48,130,1372
+A2,r2.5,1,formal-8f42bf7a-r1-A2-t1,formal-8f42bf7a-r1-B-t1,1550,6,218,124,1202
+A2,r2.5,2,formal-8f42bf7a-r2-A2-t2,formal-8f42bf7a-r2-B-t1,1550,1550,0,0,0
+A1,mixed,1,heldout-8f42bf7a-A1-t1-mixed,heldout-8f42bf7a-B-t1-mixed,96,96,0,0,0
+A1,burst,1,heldout-8f42bf7a-A1-t1-burst,heldout-8f42bf7a-B-t1-burst,32,8,0,24,0

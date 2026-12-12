@@ -1,4 +1,4 @@
-# 单机八卡上的 MoE 流式推理
+# MoE-Flow | 单机八卡上的 MoE 流式推理
 
 **Qwen3-30B-A3B-Instruct-2507 · 8 × RTX 4060 Ti 16 GB · vLLM · CUDA C++**
 

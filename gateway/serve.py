@@ -214,7 +214,11 @@ def make_app(args):
     arrivals = DiagnosticArrivals(plan) if plan is not None else None
     app = web.Application(client_max_size=8 * 1024**2)
 
+    guard = getattr(args, "guard", None)
+
     def event(kind, **fields):
+        if guard is not None:
+            guard.observe(kind, clock_us(), fields)
         print(json.dumps(dict(event=kind, server_us=clock_us(), **fields)), file=app['log'], flush=True)
 
     async def scrape(r):
@@ -283,7 +287,11 @@ def make_app(args):
         if generating and (tokens < 0 or (len(replicas) > 1 and tokens == 0)):
             raise web.HTTPBadRequest(text='positive input token count required for routing')
         timing = await arrivals.stage(rid, tokens, body) if generating and arrivals is not None else {}
-        replica, reason = choose(replicas, args.policy, rid, tokens, calibration) if generating else (replicas[0], {})
+        if generating and guard is not None:
+            baseline, _ = choose(replicas, 'backlog', rid, tokens, calibration)
+            replica, reason = guard.choose(replicas, rid, tokens, body, baseline, clock_us)
+        else:
+            replica, reason = choose(replicas, args.policy, rid, tokens, calibration) if generating else (replicas[0], {})
         ticket = uuid.uuid4().hex
         active = False
         prepared = False
